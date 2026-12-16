@@ -348,3 +348,13 @@ h1 { margin: 10px 0 0; line-height: 1.1; font-weight: 800; text-shadow: 1px 2px 
 .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (min-width: 440px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .slot { min-width: 0; }
+
+/* 予約・空き状況 */
+.s-avail { margin: -4px 0 14px; padding: 9px 12px; border: 1.5px solid #4f7a4a; background: rgba(79, 122, 74, 0.08); font-size: 13px; line-height: 1.5; }
+.s-avail b { display: block; font-size: 15px; color: #3d6638; }
+.s-avail.full { border-color: var(--shu); background: rgba(168, 48, 44, 0.07); }
+.s-avail.full b { color: var(--shu); }
+.s-avail .av-list { display: block; margin-top: 3px; font-size: 12px; color: var(--ink); word-break: keep-all; overflow-wrap: anywhere; }
+.s-avail small { display: block; margin-top: 4px; font-size: 10.5px; color: var(--ink-soft); }
+.av-chip { display: inline-block; margin-top: 3px; padding: 0 6px; font-style: normal; font-size: 11px; font-weight: 700; border: 1px solid #4f7a4a; color: #3d6638; }
+.av-chip.full { border-color: var(--shu); color: var(--shu); }

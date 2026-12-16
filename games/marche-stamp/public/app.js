@@ -167,6 +167,7 @@
     $("sOwner").textContent = b.shop.replace(/\s/g, "").includes(b.owner.replace(/\s/g, "")) ? "" : b.owner;
     $("sWhen").hidden = !b.when;
     $("sWhen").textContent = b.when ? `時間：${b.when}` : "";
+    showAvail(id);
     const fl = floorOf(id);
     $("sMap").hidden = !fl;
     $("sMap").textContent = fl ? `地図で場所を見る（${fl.name}）` : "";
@@ -334,7 +335,7 @@
         const got = state.stamps[b.id];
         return `<li><button data-pin="${b.id}" class="${got ? "got" : ""}">
           <span class="fl-no">${KANJI[i]}</span>
-          <span class="fl-txt"><b>${esc(b.tag || b.shop)}</b><em>${esc(b.menu)}</em><small>${esc(b.shop)}${b.when ? `｜${esc(b.when)}` : ""}</small></span>
+          <span class="fl-txt"><b>${esc(b.tag || b.shop)}</b><em>${esc(b.menu)}</em><small>${esc(b.shop)}${b.when ? `｜${esc(b.when)}` : ""}</small>${availChip(b.id)}</span>
           <span class="fl-st">${got ? "朱印済" : "まだ"}</span>
         </button></li>`;
       })
@@ -371,6 +372,86 @@
   const refresh = () => { load(); render(); if (!$("map").hidden) renderMap(); };
   window.addEventListener("storage", (e) => { if (e.key === R.storageKey) refresh(); });
   document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+
+  /* ---------- 予約・空き状況（スプレッドシートを読むだけ。お客さま名は公開用タブに無い） ---------- */
+  const AVC = R.availability || {};
+  let avail = null, availAt = 0;
+  const toMin = (t) => { const m = /^(\d{1,2}):(\d{2})$/.exec(t); return m ? +m[1] * 60 + +m[2] : null; };
+  const hm = (m) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;
+  function parseCSV(text) {
+    const rows = []; let row = [], f = "", q = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+      else if (c === '"') q = true;
+      else if (c === ",") { row.push(f); f = ""; }
+      else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; row.push(f); rows.push(row); row = []; f = ""; }
+      else f += c;
+    }
+    if (f || row.length) { row.push(f); rows.push(row); }
+    return rows;
+  }
+  async function fetchAvail() {
+    if (!AVC.csvUrl || document.hidden) return;
+    try {
+      const res = await fetch(AVC.csvUrl + (AVC.csvUrl.includes("?") ? "&" : "?") + "_=" + Date.now(), { cache: "no-store" });
+      if (!res.ok) return;
+      const next = {};
+      for (const r of parseCSV(await res.text())) {
+        const id = (r[0] || "").trim();
+        if (!/^b\d+$/.test(id)) continue;
+        const txt = (r[3] || "").trim();
+        next[id] = {
+          noRes: txt === "予約不要",
+          free: txt.split(/\s+/).map(toMin).filter((m) => m !== null),
+          slot: +r[4] || 15,
+        };
+      }
+      if (!Object.keys(next).length) return;
+      avail = next; availAt = Date.now();
+      if (!$("sheet").hidden && openId) showAvail(openId);
+      if (!$("map").hidden) renderMap();
+    } catch { /* 電波が悪いときは前の表示のまま */ }
+  }
+  // 開催日なら今の時刻（分）、それ以外の日は null（全部の空き枠を出す）
+  function nowMin() {
+    const d = new Date();
+    const ymd = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    return ymd === AVC.eventDay ? d.getHours() * 60 + d.getMinutes() : null;
+  }
+  // { cls, head, times[] } を返す。データが無ければ null
+  function availInfo(id) {
+    const a = avail && avail[id];
+    if (!a) return null;
+    if (a.noRes) return { cls: "free", head: "予約不要・その場でどうぞ", times: [] };
+    if (!a.free.length) return { cls: "full", head: "予約枠はすべて埋まりました", times: [] };
+    const now = nowMin();
+    const up = now === null ? a.free : a.free.filter((t) => t + a.slot > now);
+    if (!up.length) return { cls: "full", head: "本日の受付は終了しました", times: [] };
+    const nowOpen = now !== null && up[0] <= now;
+    return { cls: "free", head: nowOpen ? "いま空いています" : `次の空き ${hm(up[0])}〜`, times: up, slot: a.slot };
+  }
+  function availChip(id) {
+    const v = availInfo(id);
+    if (!v) return "";
+    const t = v.head === "予約不要・その場でどうぞ" ? "予約不要" : v.cls === "full" ? (v.head.startsWith("本日") ? "受付終了" : "満席") : v.head.replace("次の空き ", "空き ");
+    return `<i class="av-chip ${v.cls}">${esc(t)}</i>`;
+  }
+  function showAvail(id) {
+    const el = $("sAvail");
+    const v = availInfo(id);
+    el.hidden = !v;
+    if (!v) return;
+    const mins = Math.max(0, Math.round((Date.now() - availAt) / 60000));
+    const list = v.times.slice(0, 12).map(hm).join("　");
+    el.className = `s-avail ${v.cls}`;
+    el.innerHTML = `<b>${esc(v.head)}</b>` +
+      (v.times.length ? `<span class="av-list">空き枠（${v.slot}分ごと）：${list}${v.times.length > 12 ? " ほか" : ""}</span>` : "") +
+      `<small>${mins ? `${mins}分前` : "たった今"}の情報です。最新はブースでご確認ください</small>`;
+  }
+  fetchAvail();
+  setInterval(fetchAvail, 60000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - availAt > 30000) fetchAvail(); });
 
   /* ---------- ページ内QRリーダー（同じタブのまま押印できる） ---------- */
   let scanStream = null, scanRaf = 0;
