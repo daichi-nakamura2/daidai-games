@@ -14,7 +14,7 @@ window.RALLY = {
   // 予約・空き状況（Googleスプレッドシート「アプリ公開用」タブをウェブに公開したCSV）。
   // csvUrl が空なら空き状況は出さない。eventDay の日だけ「今の時刻より後」で絞り込む。
   availability: {
-    csvUrl: "",
+    csvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQLVpgESlvPs3Ekxif9tLrKClfI2Ddpz4sNUDwKR9FUcXPowoij7w6O4aPQN7TlgTj4BXu8SGX04jXQ/pub?gid=3&single=true&output=csv",
     eventDay: "2026-11-29",
   },
   staffPinHash: "97ee1e2765542",
