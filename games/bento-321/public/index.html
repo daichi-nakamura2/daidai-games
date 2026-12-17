@@ -10,7 +10,7 @@
   <header class="site-header">
     <a class="back" href="/">← だいだいゲームズ</a>
     <h1>🍱 3:2:1 お弁当箱ゲーム</h1>
-    <p class="tagline">食物繊維3・炭水化物2・たんぱく質1。3人でお弁当を詰めよう</p>
+    <p class="tagline">食物繊維3・炭水化物2・たんぱく質1。協力でも、チーム対戦でも</p>
   </header>
 
   <div id="toast" class="toast hidden"></div>
@@ -74,11 +74,26 @@
   <section id="screen-lobby" class="screen hidden">
     <div class="panel">
       <h2>部屋コード <span id="lobby-code" class="code"></span></h2>
-      <p class="hint">このコードを伝えると、あと2人まで参加できます。</p>
-      <ul id="lobby-players" class="lobby-players"></ul>
+      <p class="hint" id="lobby-hint"></p>
+      <div class="mode-pick" id="mode-pick">
+        <button data-mode="coop">🤝 協力モード<small>3人でお弁当を3つ</small></button>
+        <button data-mode="battle">⚔️ チーム対戦<small>3人×2チーム・ダウトあり</small></button>
+      </div>
+      <div id="lobby-teams" class="lobby-teams"></div>
       <button id="btn-start" class="primary">はじめる</button>
       <p id="lobby-wait" class="hint hidden">ホストが始めるのを待っています…</p>
       <button id="btn-leave" class="ghost">部屋を出る</button>
+    </div>
+    <div class="panel rules battle-rules">
+      <h2>⚔️ チーム対戦のルール</h2>
+      <ol>
+        <li>2チームが<b>同じお題</b>で、交互にお弁当を詰めます。</li>
+        <li>カードには<b>🥦🍚🍗が書いてありません</b>。入れるときに「🥦として入れる」のように、自分で<b>宣言</b>します。</li>
+        <li>両チームが詰め終わったら、相手のお弁当を見て、宣言がまちがっていそうな食材に<b>🔍ダウト</b>をつけます。</li>
+        <li>ダウトが当たれば<b>+10点</b>、はずれたら相手チームに<b>+5点</b>。</li>
+        <li>答え合わせで本当の属性がわかります。比率などの点数は<b>本当の属性</b>で計算されます。</li>
+      </ol>
+      <p class="hint">⚠️ 見た目にだまされやすい食材があります。チームで相談しながら宣言しよう。</p>
     </div>
   </section>
 
@@ -90,6 +105,7 @@
       <div class="turns" id="turns"></div>
     </div>
 
+    <div class="my-team-label" id="my-team-label"></div>
     <div class="team" id="team"></div>
 
     <div class="table">
@@ -99,10 +115,20 @@
       </div>
     </div>
 
+    <div class="opp hidden" id="opp">
+      <div class="opp-head" id="opp-head"></div>
+      <div class="bento small" id="opp-bento"></div>
+    </div>
+
     <div class="status" id="status"></div>
 
     <div class="hand-area">
       <div class="hand" id="hand"></div>
+      <div class="decl-row hidden" id="decl-row">
+        <button class="decl fiber" data-decl="fiber">🥦 食物繊維として入れる</button>
+        <button class="decl carb" data-decl="carb">🍚 炭水化物として入れる</button>
+        <button class="decl protein" data-decl="protein">🍗 たんぱく質として入れる</button>
+      </div>
       <div class="actions" id="actions">
         <button id="btn-place" class="primary" disabled>お弁当箱に入れる</button>
         <button id="btn-use" class="special-btn hidden">✨ つかう</button>
@@ -127,13 +153,24 @@
       </div>
     </div>
 
+    <!-- ダウト -->
+    <div id="check" class="overlay hidden">
+      <div class="result-card wide">
+        <h2>🔍 ダウトタイム</h2>
+        <p class="hint">相手チームのお弁当です。宣言がまちがっていそうな食材をタップしてください。<br />当たれば<b>+10点</b>、はずれると相手に<b>+5点</b>。チームの誰がタップしてもOK。</p>
+        <div class="check-head" id="check-head"></div>
+        <div class="bento check-bento" id="check-bento"></div>
+        <p class="check-count" id="check-count"></p>
+        <button id="btn-check-done" class="primary">これで決定</button>
+        <p class="hint" id="check-wait"></p>
+      </div>
+    </div>
+
     <!-- お弁当完成 -->
     <div id="result" class="overlay hidden">
-      <div class="result-card">
+      <div class="result-card wide">
         <h2 id="result-title"></h2>
-        <div class="bento small" id="result-bento"></div>
-        <div id="result-ratio" class="result-ratio"></div>
-        <table class="breakdown" id="result-table"></table>
+        <div id="result-body" class="result-body"></div>
         <p class="tip" id="result-tip"></p>
         <button id="btn-next" class="primary">つぎへ</button>
         <p id="result-wait" class="hint"></p>

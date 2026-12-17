@@ -205,8 +205,8 @@ button.ghost { background: transparent; border-color: transparent; color: var(--
 .gift-label { font-size: .85rem; font-weight: bold; color: #c2185b; }
 .gift-btn { padding: 6px 12px; font-size: .85rem; border-color: #f2b8cf; background: #fff0f6; }
 .bento.snacking .cell { opacity: .55; }
-.bento.snacking .cell.snack-target { opacity: 1; cursor: pointer; animation: wiggle .6s ease-in-out infinite alternate; }
-.bento.snacking .cell.snack-target .food { outline: 3px solid var(--special); outline-offset: -3px; }
+.bento.snacking .cell.pickable { opacity: 1; cursor: pointer; animation: wiggle .6s ease-in-out infinite alternate; }
+.bento.snacking .cell.pickable .food { outline: 3px solid var(--special); outline-offset: -3px; }
 @keyframes wiggle { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
 .m-row.yum { color: #e8743b; }
 .yum-bar { position: relative; flex: 1; height: 12px; background: #f6e6da; border-radius: 99px; overflow: hidden; min-width: 80px; }
@@ -214,6 +214,68 @@ button.ghost { background: transparent; border-color: transparent; color: var(--
 .yum-tick { position: absolute; top: 0; bottom: 0; width: 2px; background: #fff; }
 .fridge-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
 .h-yum { font-size: .75rem; color: var(--sub); margin-top: 4px; }
+
+/* チーム対戦 */
+:root { --teamA: #e05a5a; --teamA-bg: #fdeaea; --teamB: #d9a400; --teamB-bg: #fff6d1; }
+.mode-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+.mode-pick button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 8px; }
+.mode-pick button small { font-weight: normal; color: var(--sub); font-size: .75rem; }
+.mode-pick button.on { border-color: var(--accent); background: #fff3ea; box-shadow: 0 0 0 3px #f8c9ad; }
+.mode-pick button:disabled { opacity: 1; cursor: default; }
+.mode-pick button:disabled:not(.on) { opacity: .45; }
+.lobby-teams { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+.lobby-team h3 { margin: 6px 0 0; font-size: .95rem; }
+.lobby-team.t0 h3 { color: var(--teamA); }
+.lobby-team.t1 h3 { color: var(--teamB); }
+.lobby-players li.me { border-color: var(--accent); }
+.ghost-btn { width: 100%; padding: 6px; font-size: .85rem; font-weight: normal; margin-bottom: 8px; }
+.battle-rules ol { font-size: .9rem; }
+.my-team-label { text-align: center; font-weight: bold; font-size: .88rem; border-radius: 10px; padding: 4px 8px; margin-bottom: 6px; }
+.my-team-label.t0 { background: var(--teamA-bg); color: var(--teamA); }
+.my-team-label.t1 { background: var(--teamB-bg); color: #9a7500; }
+.opp { display: flex; align-items: center; gap: 12px; justify-content: center; background: #fff; border: 2px dashed var(--line); border-radius: 14px; padding: 6px 10px; margin: 4px auto 6px; max-width: 420px; }
+.opp.active { border-color: var(--accent); border-style: solid; }
+.opp-head { font-size: .82rem; }
+.opp-head b { display: block; }
+.opp .bento.small { grid-template-columns: repeat(2, 48px); grid-template-rows: repeat(3, 38px); }
+.food.unknown { background: #f3efe9; }
+.food.unknown .f-attr { color: var(--sub); }
+.meter-note { font-size: .68rem; color: var(--sub); margin-bottom: 2px; }
+.decl-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+.decl { font-size: .82rem; padding: 10px 4px; line-height: 1.3; }
+.decl.fiber { background: var(--fiber-bg); border-color: #a5d6a7; color: #2e7d32; }
+.decl.carb { background: var(--carb-bg); border-color: #f0d48a; color: #8a6000; }
+.decl.protein { background: var(--protein-bg); border-color: #f0b4b1; color: #b03a36; }
+.cell { position: relative; }
+.decl-badge { position: absolute; top: 2px; right: 2px; background: #fff; border-radius: 99px; font-size: .62rem; padding: 0 4px; box-shadow: 0 1px 2px #0002; }
+.decl-badge.lie { background: #ffe1e1; color: #c62828; font-weight: bold; }
+.bento.small .decl-badge { font-size: .5rem; padding: 0 2px; }
+.mark { position: absolute; left: 2px; top: 2px; font-size: .75rem; background: #fff; border-radius: 6px; padding: 0 3px; }
+.cell.mk-doubt .food { outline: 3px solid #7e57c2; outline-offset: -3px; }
+.cell.mk-hit .food { outline: 3px solid #43a047; outline-offset: -3px; }
+.cell.mk-miss .food { outline: 3px solid #e53935; outline-offset: -3px; }
+.cell.mk-escaped .food { outline: 3px dashed #ff9800; outline-offset: -3px; }
+.cell.pickable { cursor: pointer; }
+.check-bento { margin: 10px auto; width: max-content; }
+.check-bento .cell.pickable:hover .food { outline: 3px solid #b39ddb; outline-offset: -3px; }
+.check-head { font-weight: bold; font-size: .9rem; margin-top: 8px; }
+.check-count { font-size: .9rem; min-height: 1.4em; }
+.result-card.wide { max-width: 720px; }
+.bento.small.mid { grid-template-columns: repeat(2, 92px); grid-template-rows: repeat(3, 62px); }
+.bento.small.mid .food.small .f-emoji { font-size: 1.3rem; }
+.bento.small.mid .food.small .f-name { font-size: .62rem; }
+.bento.small.mid .decl-badge { font-size: .62rem; padding: 0 4px; }
+.result-body { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.res-col { flex: 1; min-width: 240px; max-width: 340px; }
+.res-col h3 { margin: 4px 0 6px; font-size: .95rem; }
+.res-col.t0 h3 { color: var(--teamA); }
+.res-col.t1 h3 { color: #9a7500; }
+.res-col.mine { background: #fffaf2; border-radius: 12px; padding: 6px; }
+.res-col .bento { margin: 0 auto; }
+.legend { width: 100%; font-size: .75rem; color: var(--sub); margin: 0; }
+.tip { white-space: pre-line; }
+.h-item.t0 { border-color: #f3b5b5; }
+.h-item.t1 { border-color: #f0d48a; }
 
 /* お弁当完成 */
 .overlay { position: fixed; inset: 0; background: #3b2f2488; display: grid; place-items: center; z-index: 20; padding: 12px; }
@@ -267,4 +329,7 @@ button.ghost { background: transparent; border-color: transparent; color: var(--
   .f-attr { font-size: .6rem; }
   .meter { min-width: 0; flex: 1; }
   .odai { font-size: .78rem; }
+  .decl { font-size: .72rem; }
+  .opp .bento.small { grid-template-columns: repeat(2, 40px); grid-template-rows: repeat(3, 32px); }
+  .check-bento { grid-template-columns: repeat(2, 84px); grid-template-rows: repeat(3, 70px); }
 }

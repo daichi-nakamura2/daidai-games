@@ -7,6 +7,7 @@
 //   junk  : 'fried'(揚げ物) / 'sweet'(甘いもの) / 'oily'(油多め) — ヘルシー点が減る
 //   yum   : おいしさ(1〜3)。合計が少ないと「お腹ぺこぺこ」
 //   size  : 使うマス数（大盛りは2）
+//   looks : 見た目でまちがえやすい属性（対戦モードのCPUが半々で思いこむ）
 //   tags  : お題の判定用（kinoko, kaiso, whole）
 //   trivia: 見た目と属性がずれやすい食材のひとこと
 // ============================================================
@@ -32,13 +33,13 @@ const FOODS = [
   { key: 'genmai', name: '玄米ごはん', emoji: '🍙', attr: 'carb', color: 'brown', n: 2, yum: 1, tags: ['whole'] },
   { key: 'zakkoku', name: '雑穀おにぎり', emoji: '🍙', attr: 'carb', color: 'black', n: 2, yum: 2, tags: ['whole'] },
   { key: 'pan', name: '全粒粉パン', emoji: '🍞', attr: 'carb', color: 'brown', n: 1, yum: 2, tags: ['whole'] },
-  { key: 'satsuma', name: 'ふかしさつまいも', emoji: '🍠', attr: 'carb', color: 'yellow', n: 2, yum: 2,
+  { key: 'satsuma', name: 'ふかしさつまいも', emoji: '🍠', attr: 'carb', color: 'yellow', n: 2, yum: 2, looks: 'fiber',
     trivia: 'いも類は野菜っぽく見えても、炭水化物のなかま。' },
-  { key: 'kabocha', name: 'かぼちゃの煮物', emoji: '🎃', attr: 'carb', color: 'yellow', n: 2, yum: 2,
+  { key: 'kabocha', name: 'かぼちゃの煮物', emoji: '🎃', attr: 'carb', color: 'yellow', n: 2, yum: 2, looks: 'fiber',
     trivia: 'かぼちゃは甘くてホクホク＝炭水化物のなかま。' },
-  { key: 'corn', name: 'とうもろこし', emoji: '🌽', attr: 'carb', color: 'yellow', n: 1, yum: 2,
+  { key: 'corn', name: 'とうもろこし', emoji: '🌽', attr: 'carb', color: 'yellow', n: 1, yum: 2, looks: 'fiber',
     trivia: 'とうもろこしは穀物のなかま。炭水化物です。' },
-  { key: 'potesara', name: 'ポテトサラダ', emoji: '🥔', attr: 'carb', color: 'white', n: 1, yum: 3,
+  { key: 'potesara', name: 'ポテトサラダ', emoji: '🥔', attr: 'carb', color: 'white', n: 1, yum: 3, looks: 'fiber',
     trivia: '「サラダ」でも主役はじゃがいも＝炭水化物！' },
   { key: 'oomori', name: '大盛りごはん', emoji: '🍚', attr: 'carb', color: 'white', n: 1, yum: 3, size: 2,
     trivia: '大盛りは2マスぶん。炭水化物2つとして数えます。' },
@@ -53,7 +54,7 @@ const FOODS = [
   { key: 'tamagoyaki', name: '卵焼き', emoji: '🍳', attr: 'protein', color: 'yellow', n: 3, yum: 2 },
   { key: 'teriyaki', name: '鶏むね照り焼き', emoji: '🍗', attr: 'protein', color: 'brown', n: 2, yum: 3 },
   { key: 'tofuhamb', name: '豆腐ハンバーグ', emoji: '🟤', attr: 'protein', color: 'brown', n: 1, yum: 2 },
-  { key: 'edamame', name: '枝豆', emoji: '🫛', attr: 'protein', color: 'green', n: 1, yum: 1,
+  { key: 'edamame', name: '枝豆', emoji: '🫛', attr: 'protein', color: 'green', n: 1, yum: 1, looks: 'fiber',
     trivia: '枝豆は若い大豆。たんぱく質のなかまです。' },
   { key: 'atsuage', name: '厚揚げの煮物', emoji: '🧈', attr: 'protein', color: 'brown', n: 1, yum: 2 },
   { key: 'yudetamago', name: 'ゆで卵', emoji: '🥚', attr: 'protein', color: 'white', n: 1, yum: 1 },
